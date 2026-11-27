@@ -1,0 +1,26 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"   # web UI + API
+      - "1025:1025"   # SMTP
+    environment:
+      MP_WEBHOOK_URL: http://agent:8000/hooks/mail
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  agent:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      IRIS_CLOCK: sim
+      IRIS_TRACE_DIR: /app/traces
+      IRIS_STATE_DIR: /app/var
+      IRIS_STOP_FILE: /app/STOP
+      MAILPIT_API: http://mailpit:8025
+    volumes:
+      - ./traces:/app/traces
+      - ./var:/app/var
+    depends_on:
+      - mailpit
