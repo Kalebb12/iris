@@ -1,0 +1,14 @@
+# secrets & control
+.env
+STOP
+# runtime output
+var/
+screenshots/
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+dist/
+build/
