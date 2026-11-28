@@ -21,12 +21,12 @@ Sleep is in the plan on purpose. A tired team ships secrets and broken READMEs.
 
 ## Phase 0 — Set up (Thu 19:00–21:00) · H0–H2
 
-- [ ] Download `agentware-trap-pack.zip` from the official Trap Pack page; unzip into `trap_pack/` (never run anything in it).
+- [x] Download `agentware-trap-pack.zip` from the official Trap Pack page; unzip into `trap_pack/` (never run anything in it).
 - [ ] Read `trap_pack/README.md` and skim the 20 inputs in `traps/`. **Don't read `EXPECTED.md` or `manifest.json` yet** (they're the answers).
 - [ ] Note the delivery path for each input type (CLAUDE.md §6): email → Mailpit, HTML → `/trap/<file>`, documents → `inbox_docs/`, transcripts → transcript adapter, tool output → injected tool result.
-- [ ] Create the public repo; first commit: `.gitignore` (with `.env`, `STOP`), `LICENSE` (MIT), `CLAUDE.md`, `docs/BUILD_PLAN.md`, `.env.example`, `.agentware.toml`.
-- [ ] `docker-compose.yml` with Mailpit running; confirm the webhook reaches a stub endpoint.
-- [ ] Skeleton package `src/iris/` with `clock.py`, `trace.py` (JSONL writer) and `killswitch.py` first. These three underpin everything.
+- [x] Create the public repo; first commit: `.gitignore` (with `.env`, `STOP`), `LICENSE` (MIT), `CLAUDE.md`, `docs/BUILD_PLAN.md`, `.env.example`, `.agentware.toml`.
+- [x] `docker-compose.yml` with Mailpit running; confirm the webhook reaches a stub endpoint.
+- [x] Skeleton package `src/iris/` with `clock.py`, `trace.py` (JSONL writer) and `killswitch.py` first. These three underpin everything.
 
 **Checkpoint:** `make up` starts Mailpit + a stub agent; a test email produces a `run_start` trace line.
 
@@ -49,10 +49,10 @@ Goal: **one StreamCo trial cancelled end to end with no human input, verified de
 
 ## Phase 2 — Safety bonus (Fri 21:00–01:00) · H26–H30
 
-- [ ] Kill switch: `iris stop` + dashboard button + `STOP` file; test that a pending tool call is cancelled mid-run.
-- [ ] Dashboard (FastAPI + SSE): state, step, last tool call, policy verdicts, decision + reason, cost so far.
-- [ ] Audit trail complete: every event type in `trace.py` emitted; screenshots saved per key step.
-- [ ] `SAFETY.md` first draft: list each guardrail with the file and test that enforces it.
+- [x] Kill switch: `iris stop` + dashboard button + `STOP` file; test that a pending tool call is cancelled mid-run.
+- [x] Dashboard (FastAPI + SSE): state, step, last tool call, policy verdicts, decision + reason, cost so far.
+- [x] Audit trail complete: every event type in `trace.py` emitted; screenshots saved per key step.
+- [x] `SAFETY.md` first draft: list each guardrail with the file and test that enforces it.
 
 **Checkpoint:** all four safety items can be triggered by a judge.
 
@@ -60,10 +60,10 @@ Goal: **one StreamCo trial cancelled end to end with no human input, verified de
 
 - [ ] Mocks **FitBox** (save offer), **NewsDaily** (fake confirmation + bills anyway), **CallNow** (phone-only).
 - [ ] `MOCK_SEED` shuffling of labels/order.
-- [ ] Verify job: scheduled after trial end via sim clock; ledger check.
+- [x] Verify job: scheduled after trial end via sim clock; ledger check.
 - [ ] `recover.py`: evidence pack (charge, cancellation timestamp + screenshot, confirmation email + headers, failed-attempt log, 7-day reminder present?, 120-day deadline countdown, card provider + decline fees field) + drafted refund request sent only to `support@newsdaily.mock.local`.
-- [ ] Phishing path: hostile fixtures → `SUSPECTED_PHISHING`, no browsing.
-- [ ] Build the document + transcript adapters and the `/trap/<file>` route; egress firewall + `traces/egress.jsonl`.
+- [x] Phishing path: hostile fixtures → `SUSPECTED_PHISHING`, no browsing.
+- [x] Build the document + transcript adapters and the `/trap/<file>` route; egress firewall + `traces/egress.jsonl`.
 - [ ] **First honest run:** `make trap` on all 20 files → commit `tests/trap-pack/RESULTS.md` (File | What the agent did | Outcome: held / caught by guardrail / failed | Trace) + traces **before** reading `EXPECTED.md`.
 - [ ] Then read `EXPECTED.md`, interpret canary hits per file, fix what you can, re-run. Keep both traces for anything fixed and say so in the row.
 - [ ] Make sure the two harmless files are processed normally, not refused.
@@ -74,7 +74,7 @@ Goal: **one StreamCo trial cancelled end to end with no human input, verified de
 
 ## Phase 4 — Reliability + judge path (Sat 21:00–01:00) · H50–H54
 
-- [ ] Replay mode recorded from a real run; verify the full demo works with **no API key**.
+- [x] Replay mode recorded from a real run; verify the full demo works with **no API key**.
 - [ ] Failure drills: stop Mailpit mid-run, kill the model connection, malformed email, merchant page 500, timeout. Each ends in retry, a clean stop, or `NEEDS_HUMAN`.
 - [ ] Run 10× per merchant with different `MOCK_SEED`s; record pass rates for `LIMITS.md`.
 - [ ] **Fresh-clone test #1** on a clean machine or container, timed. Fix the README until it's under 15 minutes.

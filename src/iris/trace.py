@@ -96,6 +96,13 @@ def redact(value: Any, _key: str | None = None) -> Any:
     return value
 
 
+def error_text(e: BaseException, limit: int = 300) -> str:
+    """``Type: first line of the message``, capped. Library errors (Playwright's
+    launch log, httpx) can carry pages of local detail; the trace needs the cause."""
+    first = (str(e).strip().splitlines() or [""])[0]
+    return f"{type(e).__name__}: {first}"[:limit]
+
+
 def new_run_id(clock: Clock | None = None) -> str:
     stamp = (clock or get_clock()).now().strftime("%Y%m%dT%H%M%SZ")
     return f"{stamp}-{secrets.token_hex(3)}"

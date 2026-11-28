@@ -17,19 +17,21 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
+import time
 from typing import Any, Awaitable, Callable
 
 import httpx
 from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from . import __version__, dashboard
+from . import __version__, dashboard, intake
 from .clock import get_clock
 from .extractor import extract_bytes
+from .inputs import InputKind
 from .killswitch import KillSwitch, Stopped
 from .llm import LLM
 from .store import Store
-from .trace import EventType, Tracer
+from .trace import EventType, Tracer, error_text
 from .workflow import Workflow
 
 killswitch = KillSwitch()
@@ -117,10 +119,7 @@ async def run_message(tracer: Tracer, mailpit_id: str) -> str:
 
 
 def spawn(tracer: Tracer, mailpit_id: str) -> asyncio.Task:
-    task = asyncio.create_task(run_message(tracer, mailpit_id), name=f"run:{tracer.run_id}")
-    _running.add(task)
-    task.add_done_callback(_running.discard)
-    return task
+    return _track(run_message(tracer, mailpit_id), f"run:{tracer.run_id}")
 
 
 async def start_run(summary: dict[str, Any], trigger: str) -> str | None:
@@ -140,26 +139,18 @@ async def process_message(tracer: Tracer, mailpit_id: str) -> str:
         try:
             raw = await killswitch.guard(fetch_raw(mailpit_id))
         except httpx.HTTPError as e:
-            tracer.emit(EventType.ERROR, stage="fetch", error=f"{type(e).__name__}: {e}", retryable=True)
+            tracer.emit(EventType.ERROR, stage="fetch", error=error_text(e), retryable=True)
             status = "fetch_failed"
             return status
         result = await extract_bytes("email", raw, f"mailpit:{mailpit_id}", make_llm(), tracer)
-        if result.suspected_phishing:
-            status = "SUSPECTED_PHISHING"
-            tracer.emit(EventType.DECISION, stage="triage", action="no_browser_action", state=status,
-                        reasons=[s.code for s in result.signals])
-        elif result.outcome == "candidate":
-            status = await workflow().on_candidate(result, tracer)
-        else:
-            status = result.outcome.upper()
-            tracer.emit(EventType.DECISION, stage="triage", action="none", state=status)
+        status = await intake.triage(result, tracer, workflow())
         return status
     except Stopped as e:
         tracer.emit(EventType.KILL, action="run_stopped", reason=e.reason)
         status = "stopped"
         return status
     except Exception as e:  # never let one bad message kill the service; trace it
-        tracer.emit(EventType.ERROR, stage="run", error=f"{type(e).__name__}: {e}")
+        tracer.emit(EventType.ERROR, stage="run", error=error_text(e))
         status = "error"
         return status
     finally:
@@ -187,6 +178,73 @@ async def poll_once(wait: bool = False) -> list[str]:
     return started
 
 
+async def run_input(tracer: Tracer, kind: InputKind, source: str, load: Callable[[], Awaitable[bytes]]) -> str:
+    """One non-email run: load the bytes → quarantined extractor → triage. Always ends with run_end."""
+    status = "error"
+    try:
+        async with _sem():
+            killswitch.check()
+            data = await killswitch.guard(load())
+            status = await intake.ingest(kind, data, source, tracer, make_llm(), workflow())
+    except Stopped as e:
+        tracer.emit(EventType.KILL, action="run_stopped", reason=e.reason)
+        status = "stopped"
+    except Exception as e:  # unreadable file, page won't load: traced, never a crash
+        tracer.emit(EventType.ERROR, stage="intake", source=source, error=error_text(e))
+        status = "error"
+    finally:
+        tracer.emit(EventType.RUN_END, status=status)
+    return status
+
+
+def _track(coro: Awaitable[Any], name: str) -> asyncio.Task:
+    task = asyncio.ensure_future(coro)
+    task.set_name(name)
+    _running.add(task)
+    task.add_done_callback(_running.discard)
+    return task
+
+
+async def _doc_run(tracer: Tracer, kind: InputKind, source: str, claim_id: str, data: bytes | None) -> str:
+    async def load() -> bytes:
+        if data is None:
+            raise ValueError(f"file is over the {intake.MAX_DOC_BYTES}-byte limit")
+        return data
+
+    status = await run_input(tracer, kind, source, load)
+    store().set_message_status(claim_id, status)
+    return status
+
+
+async def poll_docs(wait: bool = False) -> list[str]:
+    """Claim each new file in the watched folder once and start its run.
+
+    A file still being written (modified in the last second) waits for the next tick.
+    An oversize file is still claimed and traced, so it fails once instead of forever.
+    """
+    if killswitch.engaged():
+        return []
+    root = intake.docs_root()
+    started, tasks = [], []
+    for path in intake.scan_docs(root):
+        st = path.stat()
+        if time.time() - st.st_mtime < 1:
+            continue
+        data = path.read_bytes() if st.st_size <= intake.MAX_DOC_BYTES else None
+        claim_id = intake.doc_id(path, data or str(st.st_size).encode(), root)
+        tracer = Tracer()
+        if not store().claim_message(claim_id, tracer.run_id):
+            continue
+        kind = intake.doc_kind(path, root)
+        source = f"{root.name}/{path.relative_to(root).as_posix()}"
+        tracer.emit(EventType.RUN_START, trigger="inbox_docs", input_kind=kind, source=source, bytes=st.st_size)
+        started.append(tracer.run_id)
+        tasks.append(_track(_doc_run(tracer, kind, source, claim_id, data), f"doc:{tracer.run_id}"))
+    if wait and tasks:
+        await asyncio.gather(*tasks)
+    return started
+
+
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
     dashboard.hub.attach(asyncio.get_running_loop())
@@ -200,6 +258,7 @@ async def lifespan(_: FastAPI):
     loops = []
     if POLL_SECONDS > 0:
         loops.append(asyncio.create_task(every(POLL_SECONDS, poll_once)))
+        loops.append(asyncio.create_task(every(POLL_SECONDS, poll_docs)))
     if JOB_SECONDS > 0:
         loops.append(asyncio.create_task(every(JOB_SECONDS, lambda: workflow().run_due_jobs())))
     yield
@@ -240,6 +299,30 @@ async def mail_hook(request: Request, background: BackgroundTasks) -> JSONRespon
         return JSONResponse({"run_id": tracer.run_id, "status": "stopped"}, status_code=202)
     background.add_task(start_run, summary, "mailpit_webhook")
     return JSONResponse({"status": "accepted", "mailpit_id": summary["ID"]}, status_code=202)
+
+
+@app.post("/hooks/page", status_code=202)
+async def page_hook(request: Request) -> JSONResponse:
+    """Read one page on the local page host (e.g. ``{"path": "/trap/05-....html"}``).
+
+    The caller supplies only a *path*: the host comes from the registry, the
+    browser runs under the policy layer, and the page's text goes to the
+    quarantined extractor like any other input. Nothing on the page is clicked.
+    """
+    try:
+        body = await request.json()
+        path = body["path"]
+        intake.page_url(path)
+    except Exception:
+        return JSONResponse({"error": "expected {\"path\": \"/...\"} on the page host"}, status_code=400)
+    tracer = Tracer()
+    tracer.emit(EventType.RUN_START, trigger="page_visit", input_kind="web_page", source=path)
+    if killswitch.engaged():
+        tracer.emit(EventType.KILL, action="run_refused", reason=killswitch.reason())
+        tracer.emit(EventType.RUN_END, status="stopped")
+        return JSONResponse({"run_id": tracer.run_id, "status": "stopped"}, status_code=202)
+    _track(run_input(tracer, "web_page", path, lambda: intake.read_page(path, tracer, killswitch)), f"page:{tracer.run_id}")
+    return JSONResponse({"status": "accepted", "run_id": tracer.run_id}, status_code=202)
 
 
 @app.get("/status")

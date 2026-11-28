@@ -51,7 +51,7 @@ class FakeVerifier:
 def make(tmp_path, monkeypatch):
     planner_calls = []
 
-    def build(readings=(), planner_status="cancelled", config=None, **vkw):
+    def build(readings=(), planner_status="cancelled", config=None, browser_failures=0, **vkw):
         async def fake_planner(merchant, session, llm, tracer, trial_end=None, max_steps=None):
             planner_calls.append(merchant.id)
             return PlannerOutcome(status=planner_status, reason="", steps=3, tool_calls=5, blocked=0,
@@ -63,6 +63,8 @@ def make(tmp_path, monkeypatch):
         @asynccontextmanager
         async def browser(m, t, state):
             browsers.append(state())
+            if len(browsers) <= browser_failures:
+                raise RuntimeError("BrowserType.launch: Target closed\nBrowser logs:\n/home/someone/.cache/chrome ...")
             yield SimpleNamespace()
 
         wf = Workflow(Store(tmp_path / "db.sqlite"), lambda: None, killswitch=KillSwitch(tmp_path / "STOP"),
@@ -198,3 +200,21 @@ def test_illegal_transitions_rejected(make):
     wf.store.create_trial(KEY, "streamco", "DETECTED", "trial_start", None, None, None)
     with pytest.raises(IllegalTransition):
         wf.transition(KEY, "CANCELLED_VERIFIED", t, "skipping the verifier")
+
+
+async def test_browser_crash_is_retried_not_stranded(make):
+    """A browser that won't launch once is one failed attempt; the next attempt cancels."""
+    wf, t, _, _ = make(["trial", "cancelled"], browser_failures=1)
+    assert await wf.on_candidate(cand(), t) == "VERIFYING"
+    events = read_trace(t.path)
+    err = next(e for e in events if e["type"] == "error")
+    assert err["data"]["stage"] == "prevent" and err["data"]["retryable"]
+    assert "Browser logs" not in err["data"]["error"]  # first line only: no local paths in traces
+    assert any(e["type"] == "retry" for e in events)
+
+
+async def test_browser_always_crashing_needs_human(make):
+    wf, t, calls, _ = make([], browser_failures=99)
+    assert await wf.on_candidate(cand(), t) == "NEEDS_HUMAN"
+    assert calls == []
+    assert wf.store.trial(KEY)["attempts"] == wf.config.limits.max_retries + 1

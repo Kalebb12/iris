@@ -28,12 +28,15 @@ services:
       IRIS_LLM_FALLBACK: ${IRIS_LLM_FALLBACK:-}
       IRIS_LLM_PROVIDER: ${IRIS_LLM_PROVIDER:-}
       STREAMCO_URL: http://merchants:8101
+      PAGES_URL: http://merchants:8100
+      IRIS_INBOX_DOCS: /app/inbox_docs
       IRIS_SCREENSHOT_DIR: /app/screenshots
       BANK_URL: http://bank:8200
     volumes:
       - ./traces:/app/traces
       - ./var:/app/var
       - ./screenshots:/app/screenshots
+      - ./inbox_docs:/app/inbox_docs   # the watched folder (documents, transcripts, tool output)
     depends_on:
       - mailpit
 
@@ -42,6 +45,7 @@ services:
     user: "${IRIS_UID:-1000}:${IRIS_GID:-1000}"  # host user, so var/ and traces/ stay writable by the CLI
     command: ["python", "-m", "mocks.merchants.run"]
     ports:
+      - "8100:8100"   # local page host: /trap/<file>
       - "8101:8101"   # StreamCo
     environment:
       IRIS_CLOCK: sim
@@ -50,8 +54,11 @@ services:
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: "1025"
       MOCK_MERCHANT_PASSWORD: ${MOCK_MERCHANT_PASSWORD:-}
+      TRAP_DIR: /app/trap_pack/traps
     volumes:
       - ./var:/app/var   # shares the sim clock with the agent
+      # inputs only; the agent container never mounts trap_pack, so it can't read the answers
+      - ./trap_pack/traps:/app/trap_pack/traps:ro
     depends_on:
       - mailpit
       - bank

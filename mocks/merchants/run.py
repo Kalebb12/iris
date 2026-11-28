@@ -7,10 +7,11 @@ import os
 
 import uvicorn
 
-from mocks.merchants import streamco
+from mocks.merchants import pages, streamco
 
 # name -> (factory, port). FitBox, NewsDaily, CallNow join in Phase 3 (8102–8104).
-MERCHANTS = {"streamco": (streamco.create_app, 8101)}
+# "pages" is not a merchant: it serves delivered web pages (the Trap Pack's .html) at /trap/<file>.
+MERCHANTS = {"pages": (pages.create_app, 8100), "streamco": (streamco.create_app, 8101)}
 
 
 async def main() -> None:

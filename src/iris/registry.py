@@ -93,6 +93,17 @@ MERCHANTS: dict[str, Merchant] = {
 }
 
 
+PAGE_HOST = Merchant(
+    id="pages",
+    name="local page host",
+    aliases=(),
+    default_url="http://localhost:8100",
+    sender_domains=(),
+)
+"""Not a merchant: the allowlist for reading a delivered web page (``intake.read_page``).
+Kept out of ``MERCHANTS``, so no email can name it and no cancellation can target it."""
+
+
 def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9 ]", "", s.lower()).strip()
 
