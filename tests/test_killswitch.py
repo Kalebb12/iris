@@ -69,3 +69,18 @@ async def test_guard_returns_result_when_not_stopped(tmp_path):
         return 42
 
     assert await KillSwitch(tmp_path / "STOP").guard(ok()) == 42
+
+
+def test_resume_from_another_process_releases_this_one(tmp_path):
+    agent, cli = KillSwitch(tmp_path / "STOP"), KillSwitch(tmp_path / "STOP")
+    agent.engage("dashboard stop")
+    assert cli.engaged()
+    cli.reset()  # `iris resume`
+    assert not agent.engaged()
+
+
+def test_unwritable_stop_file_still_stops_in_process(tmp_path):
+    ks = KillSwitch(tmp_path / "no-such-dir" / "file-not-dir" / "STOP")
+    (tmp_path / "no-such-dir").write_text("a file where a dir should be")
+    ks.engage("x")
+    assert ks.engaged()

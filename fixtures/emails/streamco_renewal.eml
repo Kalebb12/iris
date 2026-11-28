@@ -1,0 +1,14 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=streamco.mock.local; dkim=pass header.d=streamco.mock.local; dmarc=pass header.from=streamco.mock.local
+From: StreamCo <billing@streamco.mock.local>
+To: you@iris.mock.local
+Subject: Your StreamCo membership renews soon
+Date: Fri, 27 Nov 2026 20:00:00 +0000
+Message-ID: <renewal-1@streamco.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+This is a reminder that your StreamCo Premium membership renews on 2 December 2026. We'll charge $9.99 to your card ending 4821.
+
+Nothing to do if you'd like to keep watching.

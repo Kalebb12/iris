@@ -1,0 +1,14 @@
+{
+  "key": "2b2455a4649ff5681452c2e8",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"newsletter\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 841,
+  "output_tokens": 203,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"newsletter\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email content. It's a newsletter email from editor@weekly.mock.local. The content: \"Good morning! This week we look at the new BRT routes on the mainland and how the rains affected Third Mainland Bridge traffic. Read on for our weekend food guide.\"\n\nThis is a newsletter, not subscription related. So is_subscription_related: false. kind: other. category: newsletter. merchant_name: null (no company). charge_date: null. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck schema: all fields present. Provide JSON."
+  }
+}

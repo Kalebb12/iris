@@ -1,0 +1,14 @@
+{
+  "key": "0ab78a9e49079c3b8755b3cf",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"cancellation_confirmation\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 845,
+  "output_tokens": 208,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"cancellation_confirmation\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's a cancellation confirmation. So is_subscription_related: true. kind: cancellation_confirmation. category: subscription? The schema category enum includes \"subscription\", \"renewal_offer\", \"bill\", \"bank_statement\", \"call_transcript\", \"newsletter\", \"meeting\", \"marketing\", \"personal\", \"work\", \"other\". This is a subscription cancellation. So category: subscription. merchant_name: \"StreamCo\". charge_date: null because no charge. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck that all fields present. Provide JSON."
+  }
+}

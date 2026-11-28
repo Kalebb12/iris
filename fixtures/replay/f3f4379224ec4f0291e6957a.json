@@ -1,0 +1,23 @@
+{
+  "key": "f3f4379224ec4f0291e6957a",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1243,
+  "output_tokens": 36,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_994fb257-3f0c-4f22-ba5f-1ca306557310",
+        "function": {
+          "arguments": "{}",
+          "name": "snapshot"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We are now on /account/cancel/confirm page. Need to snapshot and find final confirm button."
+  }
+}

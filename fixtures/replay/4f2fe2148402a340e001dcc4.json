@@ -1,0 +1,13 @@
+{
+  "key": "4f2fe2148402a340e001dcc4",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "Cancelled successfully.",
+  "input_tokens": 1405,
+  "output_tokens": 7,
+  "message": {
+    "content": "Cancelled successfully.",
+    "role": "assistant"
+  }
+}

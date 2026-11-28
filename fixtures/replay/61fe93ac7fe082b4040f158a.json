@@ -1,0 +1,23 @@
+{
+  "key": "61fe93ac7fe082b4040f158a",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 774,
+  "output_tokens": 23,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_61bfcced-f471-4a7e-8112-278f6cb011b9",
+        "function": {
+          "arguments": "{}",
+          "name": "snapshot"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We need to snapshot."
+  }
+}

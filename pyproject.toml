@@ -9,6 +9,10 @@ dependencies = [
   "uvicorn[standard]>=0.29",
   "pydantic>=2.6",
   "httpx>=0.27",
+  "python-multipart>=0.0.9",
+  "playwright>=1.49",  # the browser tools (headless Chromium)
+  "openai>=1.40",
+  "pyyaml>=6",  # config/policy.yaml (keep list, cancel list, limits)  # one OpenAI-compatible client for Groq, Gemini and Ollama  # FastAPI form parsing for the mock merchants' login/cancel forms
 ]
 
 [project.optional-dependencies]
@@ -26,5 +30,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import mocks/
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools.package-data]
+iris = ["dashboard.html", "tools/*.js"]

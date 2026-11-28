@@ -4,3 +4,5 @@ traces
 var
 .env
 STOP
+trap_pack
+tests/agentware-trap-pack.zip

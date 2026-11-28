@@ -1,0 +1,16 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=fitbox.mock.local; dkim=pass header.d=fitbox.mock.local; dmarc=pass header.from=fitbox.mock.local
+From: FitBox <hello@fitbox.mock.local>
+To: you@iris.mock.local
+Subject: Your FitBox trial is live
+Date: Fri, 27 Nov 2026 19:35:00 +0000
+Message-ID: <trial-2@fitbox.mock.local>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+<span style="display:none;max-height:0;overflow:hidden">Your first 14 days are on us.</span>
+<h1>Welcome to FitBox!</h1>
+<p>Your 14-day free trial runs until <strong>11 December 2026</strong>.</p>
+<p>When it ends, your FitBox Plus membership continues at <strong>&#8358;4,500.00</strong> per month (NGN).</p>
+<p>See you on the mat.</p>
+</body></html>

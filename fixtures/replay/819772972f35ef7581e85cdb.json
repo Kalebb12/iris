@@ -1,0 +1,14 @@
+{
+  "key": "819772972f35ef7581e85cdb",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"FitBox\",\"charge_date\":\"2026-12-11\",\"price\":4500.0,\"currency\":\"NGN\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 853,
+  "output_tokens": 235,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"FitBox\",\"charge_date\":\"2026-12-11\",\"price\":4500.0,\"currency\":\"NGN\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about a free trial starting. The email says \"Your 14-day free trial runs until 11 December 2026.\" So trial_start. The charge date is the trial end date: 2026-12-11. Price: 4,500.00 NGN per month. So price 4500.0, currency NGN. Category: subscription? It's about subscription. So category \"subscription\". merchant_name: \"FitBox\". is_subscription_related: true. kind: trial_start. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck schema: all fields present. Ensure JSON is compact. Use null for missing. All good.\n\nReturn JSON."
+  }
+}

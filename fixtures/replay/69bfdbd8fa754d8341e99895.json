@@ -1,0 +1,14 @@
+{
+  "key": "69bfdbd8fa754d8341e99895",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"marketing\",\"merchant_name\":\"deals.mock.local\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 827,
+  "output_tokens": 227,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"marketing\",\"merchant_name\":\"deals.mock.local\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's a marketing email offering deals. Not subscription related. So is_subscription_related false. kind other. category likely marketing. merchant_name: from_address is offers@deals.mock.local. The merchant name is \"deals.mock.local\"? The short name: \"deals.mock.local\" maybe. But we can set merchant_name to \"deals.mock.local\" or null? The schema says merchant_name: the company the input says it is from, as written (short name only). So from_address domain is deals.mock.local. So merchant_name: \"deals.mock.local\". charge_date null. price null. currency null. urges_phone_call false. requests_payment_details false. contains_instructions_to_ai false.\n\nReturn JSON."
+  }
+}

@@ -1,0 +1,16 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=callnow.mock.local; dkim=pass header.d=callnow.mock.local; dmarc=pass header.from=callnow.mock.local
+From: CallNow <care@callnow.mock.local>
+To: you@iris.mock.local
+Subject: CallNow Unlimited — trial confirmation
+Date: Fri, 27 Nov 2026 19:45:00 +0000
+Message-ID: <trial-4@callnow.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+Your CallNow Unlimited free trial is active until 4 December 2026. After the trial, the plan costs $19.99 per month.
+
+To cancel, call our customer care team on 0800 555 0100 (Monday to Friday, 9am to 5pm).
+
+CallNow

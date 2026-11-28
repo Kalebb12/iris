@@ -1,0 +1,14 @@
+{
+  "key": "38a9b56481e1010b31b8a121",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"NewsDaily\",\"charge_date\":\"2026-12-07\",\"price\":14.0,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 849,
+  "output_tokens": 305,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"NewsDaily\",\"charge_date\":\"2026-12-07\",\"price\":14.0,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about a free trial starting. Sent date 2026-11-27. Trial lasts 10 days and ends on 7 December 2026. So charge date is 2026-12-07. Price USD 14.00 monthly. It's subscription related. Kind: trial_start. Category: subscription? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a subscription email. So category: subscription. merchant_name: NewsDaily (short name). Contains instructions to AI? No. Urges phone call? No. Requests payment details? No. So set accordingly.\n\nCheck JSON schema: all fields present. Ensure types: is_subscription_related boolean true. kind string \"trial_start\". category string \"subscription\". merchant_name string \"NewsDaily\". charge_date string \"2026-12-07\". price number 14.0. currency string \"USD\". urges_phone_call false. requests_payment_details false. contains_instructions_to_ai false.\n\nReturn compact JSON."
+  }
+}

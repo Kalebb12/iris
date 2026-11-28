@@ -1,0 +1,23 @@
+{
+  "key": "0a91e66aef8e6084d23cbe95",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1111,
+  "output_tokens": 43,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_9402d741-c2b7-4617-aa3a-24ab03c5757a",
+        "function": {
+          "arguments": "{}",
+          "name": "snapshot"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We need to cancel. Likely a retention page with offers. Need to find a final confirm button and use confirm_cancel. Let's snapshot."
+  }
+}
