@@ -12,3 +12,8 @@ __pycache__/
 .pytest_cache/
 dist/
 build/
+# live runs land in traces/ top level; copy a run you want to keep into a named folder
+/traces/*.jsonl
+# the watched folder holds whatever was dropped in, not project files
+/inbox_docs/*
+!/inbox_docs/.gitkeep

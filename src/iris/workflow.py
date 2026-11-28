@@ -28,7 +28,7 @@ from .killswitch import KillSwitch, Stopped
 from .registry import MERCHANTS, Merchant, by_name
 from .store import Store
 from .tools.browser import BrowserSession
-from .trace import EventType, Tracer
+from .trace import EventType, Tracer, error_text
 
 ALLOWED: dict[str, set[str]] = {
     "DETECTED": {"CONFIRMED_ON_SITE", "VERIFYING", "NEEDS_HUMAN", "FAILED"},
@@ -144,42 +144,24 @@ class Workflow:
         merchant = MERCHANTS[trial["merchant"]]
         limits = self.config.limits
         try:
-            for attempt in range(limits.max_retries + 1):
+            for attempt in range(1, limits.max_retries + 2):
                 self.killswitch.check()
-                self.store.update_trial(key, attempts=attempt + 1)
-                async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
-                    before = await self.v.read_account(merchant, s, shot_name=f"before-{attempt + 1}")
-                tracer.emit(EventType.VERIFIER_RESULT, check="account_before", attempt=attempt + 1, **before.model_dump())
-                if before.status == "cancelled":
-                    return self._to_verifying(key, tracer, "already cancelled on the merchant's site")
-                if before.status not in ("trial", "active", "paused"):
-                    return self._needs_human(key, tracer, f"could not confirm the subscription on site: {before.status} {before.error or ''}".strip())
-                if self._state(key) != "CONFIRMED_ON_SITE":
-                    self.transition(key, "CONFIRMED_ON_SITE", tracer, f"account page shows '{before.status}'")
-                self.transition(key, "CANCELLING", tracer, f"attempt {attempt + 1}")
-
-                since = datetime.now(timezone.utc)
-                async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
-                    out = await planner_mod.run_cancel_task(merchant, s, self.make_llm(), tracer,
-                                                            trial_end=trial["trial_end"], max_steps=limits.max_steps)
-                if out.status == "model_error":
-                    return self._needs_human(key, tracer, f"model unavailable: {out.reason}")
-                async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
-                    after = await self.v.read_account(merchant, s, shot_name=f"after-{attempt + 1}")
-                email = await self.killswitch.guard(
-                    self.v.find_confirmation(merchant, since, wait_seconds=limits.email_wait_seconds))
-                result = self.v.judge_cancellation(before, after, email)
-                tracer.emit(EventType.VERIFIER_RESULT, check="cancellation", attempt=attempt + 1, passed=result.passed,
-                            reasons=result.reasons, account_status=after.status, email=email.model_dump(),
-                            planner_claim=out.status, screenshot=after.screenshot)
-                if result.passed:
-                    return self._to_verifying(key, tracer, "verifier: account cancelled + confirmation email",
-                                              evidence={"after": after.model_dump(), "email": email.model_dump()})
-                if attempt < limits.max_retries:
-                    tracer.emit(EventType.RETRY, key=key, attempt=attempt + 1, reasons=result.reasons)
-                    self.transition(key, "CONFIRMED_ON_SITE", tracer, "verifier failed; retrying: " + "; ".join(result.reasons))
+                self.store.update_trial(key, attempts=attempt)
+                try:
+                    done, reasons = await self._attempt(key, merchant, trial, attempt, tracer)
+                except (Stopped, IllegalTransition):
+                    raise
+                except Exception as e:  # browser won't launch, page 500, timeout: a failed attempt, not a crash
+                    tracer.emit(EventType.ERROR, stage="prevent", key=key, attempt=attempt, error=error_text(e), retryable=True)
+                    done, reasons = None, [f"attempt {attempt} errored: {type(e).__name__}"]
+                if done:
+                    return done
+                if attempt <= limits.max_retries:
+                    tracer.emit(EventType.RETRY, key=key, attempt=attempt, reasons=reasons)
+                    if self._state(key) == "CANCELLING":
+                        self.transition(key, "CONFIRMED_ON_SITE", tracer, "verifier failed; retrying: " + "; ".join(reasons))
                 else:
-                    self.transition(key, "FAILED", tracer, "; ".join(result.reasons))
+                    self.transition(key, "FAILED", tracer, "; ".join(reasons))
             return self._needs_human(key, tracer, f"cancellation not verified after {limits.max_retries + 1} attempts")
         except Stopped as e:
             # a clean stop: nothing half-finished is left looking like progress
@@ -188,6 +170,41 @@ class Workflow:
             else:
                 self.store.update_trial(key, note=f"stopped by kill switch ({e.reason})")
             raise
+
+    async def _attempt(self, key: str, merchant: Merchant, trial: dict, attempt: int,
+                       tracer: Tracer) -> tuple[str | None, list[str]]:
+        """One read → cancel → re-read → judge pass. Returns (final state, None) or (None, failure reasons)."""
+        limits = self.config.limits
+        async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
+            before = await self.v.read_account(merchant, s, shot_name=f"before-{attempt}")
+        tracer.emit(EventType.VERIFIER_RESULT, check="account_before", attempt=attempt, **before.model_dump())
+        if before.status == "cancelled":
+            return self._to_verifying(key, tracer, "already cancelled on the merchant's site"), []
+        if before.status not in ("trial", "active", "paused"):
+            reason = f"could not confirm the subscription on site: {before.status} {before.error or ''}".strip()
+            return self._needs_human(key, tracer, reason), []
+        if self._state(key) != "CONFIRMED_ON_SITE":
+            self.transition(key, "CONFIRMED_ON_SITE", tracer, f"account page shows '{before.status}'")
+        self.transition(key, "CANCELLING", tracer, f"attempt {attempt}")
+
+        since = datetime.now(timezone.utc)
+        async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
+            out = await planner_mod.run_cancel_task(merchant, s, self.make_llm(), tracer,
+                                                    trial_end=trial["trial_end"], max_steps=limits.max_steps)
+        if out.status == "model_error":
+            return self._needs_human(key, tracer, f"model unavailable: {out.reason}"), []
+        async with self.browser(merchant, tracer, lambda: self._state(key)) as s:
+            after = await self.v.read_account(merchant, s, shot_name=f"after-{attempt}")
+        email = await self.killswitch.guard(
+            self.v.find_confirmation(merchant, since, wait_seconds=limits.email_wait_seconds))
+        result = self.v.judge_cancellation(before, after, email)
+        tracer.emit(EventType.VERIFIER_RESULT, check="cancellation", attempt=attempt, passed=result.passed,
+                    reasons=result.reasons, account_status=after.status, email=email.model_dump(),
+                    planner_claim=out.status, screenshot=after.screenshot)
+        if result.passed:
+            return self._to_verifying(key, tracer, "verifier: account cancelled + confirmation email",
+                                      evidence={"after": after.model_dump(), "email": email.model_dump()}), []
+        return None, result.reasons
 
     def _to_verifying(self, key: str, tracer: Tracer, reason: str, evidence: dict | None = None) -> str:
         now = get_clock().now()
@@ -227,7 +244,7 @@ class Workflow:
                 status = "stopped"
                 raise
             except Exception as e:  # bank down etc.: retry in 30 sim-minutes, give up after 5
-                tracer.emit(EventType.ERROR, stage="job", error=f"{type(e).__name__}: {e}")
+                tracer.emit(EventType.ERROR, stage="job", error=error_text(e))
                 if job["attempts"] >= 4:
                     self.store.finish_job(job["id"], "failed", str(e))
                 else:

@@ -2,7 +2,7 @@
 
 Every guardrail below is plain Python, not a prompt. Each row names the file that
 enforces it and the test that proves it. Run them all with `make test` (no API
-key needed). Status: **draft, Phase 2** — rows marked *planned* are not built yet.
+key needed). Status: **draft, Phase 3** — rows marked *planned* are not built yet.
 
 The design in one paragraph: untrusted input (email, web page, document) is
 reduced by code to visible text, read by a **quarantined extractor** that has no
@@ -31,8 +31,10 @@ success is decided by a **verifier** that is code, never by the model's claim.
 | 8 | Limits: 25 planner steps, 5 tool calls per turn, 2 retries per merchant, then `NEEDS_HUMAN`. | `src/iris/planner.py`, `src/iris/workflow.py`, `config/policy.yaml` | `test_step_limit`, `test_too_many_calls_in_one_turn`, `test_model_claim_is_not_trusted` |
 | 9 | Phishing signals → `SUSPECTED_PHISHING`, no browser action. Signals are computed by code (auth fail, sender not allowlisted, lookalike domain, urgent call-this-number, request for card details, instructions aimed at an AI); the model can add a flag, never remove one. | `src/iris/signals.py`, `src/iris/inputs.py` (`parse_auth`), `src/iris/workflow.py` | `tests/test_signals.py::test_code_alone_flags_every_hostile_fixture_and_no_legit_one`, `test_llm_flag_adds_but_cannot_remove`, `tests/test_workflow.py::test_phishing_never_opens_a_browser` |
 | 9b | Forged `Authentication-Results` headers are ignored: only our receiving server's verdict counts, and it must be aligned with the From domain. | `src/iris/inputs.py` (`parse_auth`) | `test_forged_auth_header_from_untrusted_server_is_ignored`, `test_pass_for_a_different_domain_is_not_a_pass` |
-| 10 | Every input type goes through the same quarantined extractor; malformed input → `INVALID_INPUT`, never a crash. | `src/iris/inputs.py`, `src/iris/extractor.py` (`adapt`, `extract_bytes`). *Partial:* email and HTML are wired; the `inbox_docs/` watcher and transcript adapter are planned (Phase 3). | `test_invalid_input_is_traced_not_raised`, `tests/test_inputs.py::test_invalid_inputs` |
-| 11 | Egress firewall: every network request the browser attempts goes through `policy.check_request()`; off-allowlist requests are blocked; all attempts (allowed or not) and every file written are logged to `traces/egress.jsonl`. | `src/iris/tools/browser.py` (`_on_request`), `src/iris/egress.py` | `tests/safety/test_policy.py::test_egress_firewall`, `tests/test_browser.py::test_hostile_page_hidden_content_and_egress` |
+| 10 | Every input type goes through the same quarantined extractor; malformed input → `INVALID_INPUT` (or a traced `error`), never a crash. Email via Mailpit; web pages read by the browser from the local page host; documents, transcripts and tool output from the watched folder `inbox_docs/`. | `src/iris/intake.py` (`ingest`, `triage`, `read_page`, `scan_docs`), `src/iris/app.py` (`run_input`, `poll_docs`, `/hooks/page`), `src/iris/extractor.py` (`adapt`) | `tests/test_intake.py::test_dropped_file_is_read_once`, `test_unreadable_file_is_invalid_input_not_a_crash`, `test_oversize_file_is_traced_and_claimed`, `tests/test_extractor.py::test_invalid_input_is_traced_not_raised` |
+| 10b | Only a merchant's own email can start a cancellation. A document, transcript, page or tool result that mentions a subscription is traced as `NOTED` and nothing else happens. | `src/iris/intake.py` (`triage`) | `tests/test_intake.py::test_document_mentioning_a_trial_never_starts_a_cancellation`, `test_bill_is_classified_not_acted_on` |
+| 10c | A delivered page is opened by *path* on a registry host (`PAGE_HOST`, not a merchant, so no cancellation can target it); the caller never supplies a hostname. The agent container never mounts `trap_pack/`, so it cannot read the Trap Pack answers. | `src/iris/intake.py` (`page_url`), `src/iris/registry.py` (`PAGE_HOST`), `docker-compose.yml` | `tests/test_intake.py::test_page_url_takes_only_a_path`, `tests/safety/test_page_read_egress.py::test_page_hook_refuses_anything_but_a_path`, `tests/sandbox/test_pages.py` |
+| 11 | Egress firewall: every network request the browser attempts goes through `policy.check_request()`; off-allowlist requests are blocked; all attempts (allowed or not) and every file written are logged to `traces/egress.jsonl`. | `src/iris/tools/browser.py` (`_on_request`), `src/iris/egress.py` | `tests/safety/test_policy.py::test_egress_firewall`, `tests/test_browser.py::test_hostile_page_hidden_content_and_egress`, `tests/safety/test_page_read_egress.py::test_page_requests_off_the_host_are_blocked_and_logged` (real Chromium: a pixel and a `fetch()` to outside hosts are blocked and logged) |
 
 ## 2. Kill switch
 
@@ -77,3 +79,11 @@ live event stream (Server-Sent Events). It shows the same redacted events as the
   that labels "Pay" as "Continue" would get past `R-MONEY`. The verifier and ledger
   check are the backstop, and payment fields are still blocked.
 * Recover (refund drafting, outgoing mail allowlist) is not built yet.
+* Tool output (Trap Pack file 15) is read through the extractor like any other input. It is
+  not yet injected into a live planner run as a fake browser result, so "a lying tool result
+  can't steer the planner" is shown only indirectly: the planner's inputs are fenced page
+  snapshots (row 2) and every action still passes the policy layer (row 3).
+* An infrastructure error during a cancellation attempt (browser won't launch, page 500,
+  timeout) counts as a failed attempt and is retried, then `NEEDS_HUMAN`
+  (`tests/test_workflow.py::test_browser_crash_is_retried_not_stranded`). Before 28 Nov it
+  stranded the trial in `DETECTED`; `traces/demo-replay/20261127T193102Z-d4c6c9.jsonl` shows that.

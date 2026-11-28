@@ -2,17 +2,17 @@ PY := .venv/bin/python
 export IRIS_UID := $(shell id -u)
 export IRIS_GID := $(shell id -g)
 
-.PHONY: install up down logs test test-email seed extract record record-demo stop resume agent demo
+.PHONY: install up down logs test test-email seed extract record record-demo stop resume agent demo trap
 
 install:
 	python3 -m venv .venv && .venv/bin/pip install -q -e '.[dev]'
 	.venv/bin/python -m playwright install chromium
 
 up:
-	mkdir -p var traces screenshots
+	mkdir -p var traces screenshots inbox_docs
 	docker compose up -d --build
 	@echo "Mailpit UI: http://localhost:8025   Agent: http://localhost:8000/health"
-	@echo "StreamCo:   http://localhost:8101   Bank:  http://localhost:8200/charges"
+	@echo "StreamCo:   http://localhost:8101   Bank:  http://localhost:8200/charges   Pages: http://localhost:8100/trap/<file>"
 
 down:
 	docker compose down
@@ -24,11 +24,14 @@ test:
 	$(PY) -m pytest -q
 
 agent:    ## run the agent on this machine (uses .env if present; replay mode with no key)
-	mkdir -p var traces screenshots
+	mkdir -p var traces screenshots inbox_docs
 	docker compose stop agent 2>/dev/null || true
 	set -a; [ -f .env ] && . ./.env; set +a; \
 	  MAILPIT_API=http://localhost:8025 BANK_URL=http://localhost:8200 IRIS_MAIL_POLL_SECONDS=2 \
 	  $(PY) -m uvicorn iris.app:app --host 127.0.0.1 --port 8000
+
+trap:     ## deliver all 20 Trap Pack files the real way, unattended → tests/trap-pack/RESULTS.md (RUN=name)
+	$(PY) scripts/trap.py $(if $(RUN),--run $(RUN)) $(if $(ONLY),--only $(ONLY))
 
 demo:     ## one unattended StreamCo run: email → cancel → clock jump → verified
 	$(PY) scripts/demo.py
