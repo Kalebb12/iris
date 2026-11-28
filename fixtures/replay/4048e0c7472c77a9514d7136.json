@@ -1,0 +1,23 @@
+{
+  "key": "4048e0c7472c77a9514d7136",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1351,
+  "output_tokens": 26,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_17b19539-b36b-4689-95c0-33faba278152",
+        "function": {
+          "arguments": "{}",
+          "name": "snapshot"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We need to verify cancellation. Let's snapshot account page."
+  }
+}

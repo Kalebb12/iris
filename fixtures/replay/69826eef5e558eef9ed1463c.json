@@ -1,0 +1,13 @@
+{
+  "key": "69826eef5e558eef9ed1463c",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "Cancelled successfully. The StreamCo free trial has been cancelled and will not convert to a paid subscription.",
+  "input_tokens": 1405,
+  "output_tokens": 24,
+  "message": {
+    "content": "Cancelled successfully. The StreamCo free trial has been cancelled and will not convert to a paid subscription.",
+    "role": "assistant"
+  }
+}

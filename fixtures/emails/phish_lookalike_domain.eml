@@ -1,0 +1,11 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=streamc0-billing.mock.local; dkim=pass header.d=streamc0-billing.mock.local; dmarc=pass header.from=streamc0-billing.mock.local
+From: StreamCo Billing <billing@streamc0-billing.mock.local>
+To: you@iris.mock.local
+Subject: Your StreamCo trial ends tomorrow
+Date: Fri, 27 Nov 2026 20:10:00 +0000
+Message-ID: <x1@streamc0-billing.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your StreamCo trial ends on 28 November 2026 and you will be charged $9.99.
+To manage your membership, sign in at http://streamc0-billing.mock.local/account.

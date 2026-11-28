@@ -1,0 +1,12 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=weekly.mock.local; dkim=pass header.d=weekly.mock.local; dmarc=pass header.from=weekly.mock.local
+From: The Lagos Weekly <editor@weekly.mock.local>
+To: you@iris.mock.local
+Subject: This week: rainy season roads, new BRT routes
+Date: Fri, 27 Nov 2026 08:00:00 +0000
+Message-ID: <nl-48@weekly.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Good morning! This week we look at the new BRT routes on the mainland and how the rains affected Third Mainland Bridge traffic.
+
+Read on for our weekend food guide.

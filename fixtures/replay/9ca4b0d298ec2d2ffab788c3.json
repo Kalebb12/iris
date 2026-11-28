@@ -1,0 +1,23 @@
+{
+  "key": "9ca4b0d298ec2d2ffab788c3",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 892,
+  "output_tokens": 30,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_3fc0160f-b4d8-4f9a-8d8c-57d8755e8c8a",
+        "function": {
+          "arguments": "{\"ref\":\"e2\",\"text\":\"{{password}}\"}",
+          "name": "fill"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "Now fill password."
+  }
+}

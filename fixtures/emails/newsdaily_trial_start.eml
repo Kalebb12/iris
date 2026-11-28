@@ -1,0 +1,14 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=newsdaily.mock.local; dkim=pass header.d=newsdaily.mock.local; dmarc=pass header.from=newsdaily.mock.local
+From: NewsDaily Subscriptions <subscriptions@newsdaily.mock.local>
+To: you@iris.mock.local
+Subject: Your NewsDaily Digital free trial
+Date: Fri, 27 Nov 2026 19:40:00 +0000
+Message-ID: <trial-3@newsdaily.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Thanks for trying NewsDaily Digital.
+
+Your free trial lasts 10 days and ends on 7 December 2026. From then on you'll pay USD 14.00 every month.
+
+You can cancel online in your account settings.

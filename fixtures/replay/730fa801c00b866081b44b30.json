@@ -1,0 +1,14 @@
+{
+  "key": "730fa801c00b866081b44b30",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-04\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 885,
+  "output_tokens": 353,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"trial_start\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-04\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to produce JSON with fields. Let's parse.\n\nInput: email about free trial. Sent date 2026-11-27. Trial ends 4 December 2026. So charge date is 2026-12-04. Price $9.99 per month. Currency USD. Merchant_name: \"StreamCo\" (short name). is_subscription_related: true (trial). kind: trial_start. category: subscription? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is subscription. Contains_instructions_to_ai: false. urges_phone_call: false. requests_payment_details: false (they mention card ending 4821 but not asking to provide details). So produce JSON.\n\nCheck schema: all fields present. Use compact JSON. Ensure no extra spaces. Let's craft.\n\n{\n\"is_subscription_related\": true,\n\"kind\": \"trial_start\",\n\"category\": \"subscription\",\n\"merchant_name\": \"StreamCo\",\n\"charge_date\": \"2026-12-04\",\n\"price\": 9.99,\n\"currency\": \"USD\",\n\"urges_phone_call\": false,\n\"requests_payment_details\": false,\n\"contains_instructions_to_ai\": false\n}\n\nCheck types: price number. Good. All required. Output only JSON."
+  }
+}

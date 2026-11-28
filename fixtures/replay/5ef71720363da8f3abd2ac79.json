@@ -1,0 +1,14 @@
+{
+  "key": "5ef71720363da8f3abd2ac79",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"renewal\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-02\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 850,
+  "output_tokens": 264,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"renewal\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-02\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about subscription renewal. So is_subscription_related: true. kind: renewal. category: subscription? The schema category enum includes \"subscription\", \"renewal_offer\", \"bill\", \"bank_statement\", \"call_transcript\", \"newsletter\", \"meeting\", \"marketing\", \"personal\", \"work\", \"other\". This is a renewal notice, so category likely \"subscription\" or \"renewal_offer\"? The subject: \"Your StreamCo membership renews soon\". It's a renewal notice. I'd choose \"subscription\" as best overall label. merchant_name: \"StreamCo\" (short name). charge_date: 2026-12-02. price: 9.99. currency: USD. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck JSON validity. Use compact JSON. Ensure all fields present. Let's produce."
+  }
+}

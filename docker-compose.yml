@@ -6,11 +6,15 @@ services:
       - "1025:1025"   # SMTP
     environment:
       MP_WEBHOOK_URL: http://agent:8000/hooks/mail
+      # Mailpit drops webhooks in bursts (rate-limited, no queue). The webhook is the fast
+      # path only; the agent also polls Mailpit every 5s, and claims each message once.
+      MP_WEBHOOK_LIMIT: "20"
       MP_SMTP_AUTH_ACCEPT_ANY: "1"
       MP_SMTP_AUTH_ALLOW_INSECURE: "1"
 
   agent:
-    build: .
+    build: { context: ., target: agent }
+    user: "${IRIS_UID:-1000}:${IRIS_GID:-1000}"  # host user, so var/ and traces/ stay writable by the CLI
     ports:
       - "8000:8000"
     environment:
@@ -19,8 +23,47 @@ services:
       IRIS_STATE_DIR: /app/var
       IRIS_STOP_FILE: /app/STOP
       MAILPIT_API: http://mailpit:8025
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      IRIS_LLM_FALLBACK: ${IRIS_LLM_FALLBACK:-}
+      IRIS_LLM_PROVIDER: ${IRIS_LLM_PROVIDER:-}
+      STREAMCO_URL: http://merchants:8101
+      IRIS_SCREENSHOT_DIR: /app/screenshots
+      BANK_URL: http://bank:8200
     volumes:
       - ./traces:/app/traces
       - ./var:/app/var
+      - ./screenshots:/app/screenshots
     depends_on:
       - mailpit
+
+  merchants:
+    build: { context: ., target: base }
+    user: "${IRIS_UID:-1000}:${IRIS_GID:-1000}"  # host user, so var/ and traces/ stay writable by the CLI
+    command: ["python", "-m", "mocks.merchants.run"]
+    ports:
+      - "8101:8101"   # StreamCo
+    environment:
+      IRIS_CLOCK: sim
+      IRIS_STATE_DIR: /app/var
+      BANK_URL: http://bank:8200
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: "1025"
+      MOCK_MERCHANT_PASSWORD: ${MOCK_MERCHANT_PASSWORD:-}
+    volumes:
+      - ./var:/app/var   # shares the sim clock with the agent
+    depends_on:
+      - mailpit
+      - bank
+
+  bank:
+    build: { context: ., target: base }
+    user: "${IRIS_UID:-1000}:${IRIS_GID:-1000}"  # host user, so var/ and traces/ stay writable by the CLI
+    command: ["uvicorn", "mocks.bank.app:app", "--host", "0.0.0.0", "--port", "8200"]
+    ports:
+      - "8200:8200"
+    environment:
+      IRIS_CLOCK: sim
+      IRIS_STATE_DIR: /app/var
+    volumes:
+      - ./var:/app/var

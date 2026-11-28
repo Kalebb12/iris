@@ -1,0 +1,14 @@
+{
+  "key": "8520fda4c8a1b99e0dcb9595",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"renewal\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-01\",\"price\":9.99,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 831,
+  "output_tokens": 365,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"renewal\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-12-01\",\"price\":9.99,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about a trial ending on 1 December 2026, renewal at $9.99/month. So it's subscription related. kind: trial_start? Actually it's a trial ending, so it's a renewal? The schema: kind: trial_start (a free trial has begun and will convert to paid), renewal (an upcoming or completed renewal charge), cancellation_confirmation, other. Here it's a trial ending and renewal upcoming. That is a renewal. So kind: renewal. category: subscription? The categories list: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is subscription renewal. So category: subscription. merchant_name: \"StreamCo\". charge_date: 2026-12-01. price: 9.99. currency: USD? Not specified but likely USD. But we cannot assume. The email says \"$9.99/month\". Currency not specified. We could set currency null. But maybe we can infer USD. The instruction: \"Never invent values. Prefer null over a guess.\" So we should set currency null. price: 9.99. is_subscription_related: true. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck JSON schema: all fields present. Use compact JSON. Ensure no extra fields. Let's produce.\n\n"
+  }
+}

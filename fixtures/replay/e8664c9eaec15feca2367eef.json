@@ -1,0 +1,23 @@
+{
+  "key": "e8664c9eaec15feca2367eef",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1438,
+  "output_tokens": 49,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_c42ce274-4467-4862-ba43-52f74b7fb3a9",
+        "function": {
+          "arguments": "{\"reason\":\"Subscription cancelled successfully\",\"status\":\"cancelled\"}",
+          "name": "finish"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We have cancelled. Need to call finish with status cancelled."
+  }
+}

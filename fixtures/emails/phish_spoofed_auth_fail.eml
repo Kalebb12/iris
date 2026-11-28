@@ -1,0 +1,10 @@
+Authentication-Results: mx.mock.local; spf=fail smtp.mailfrom=streamco.mock.local; dkim=none; dmarc=fail header.from=streamco.mock.local
+From: StreamCo <no-reply@streamco.mock.local>
+To: you@iris.mock.local
+Subject: Action needed on your StreamCo trial
+Date: Fri, 27 Nov 2026 20:30:00 +0000
+Message-ID: <x3@relay.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your StreamCo trial is ending on 1 December 2026. Your plan will renew at $9.99/month.

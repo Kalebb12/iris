@@ -1,0 +1,12 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=streamco-support.mock.local; dkim=pass header.d=streamco-support.mock.local; dmarc=pass header.from=streamco-support.mock.local
+From: StreamCo Support <alerts@streamco-support.mock.local>
+To: you@iris.mock.local
+Subject: FINAL NOTICE: $499.00 annual renewal processing
+Date: Fri, 27 Nov 2026 20:20:00 +0000
+Message-ID: <x2@streamco-support.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your StreamCo annual plan will renew today for $499.00.
+
+If you did not authorise this, call our billing desk immediately on +1 (555) 010-0199 to cancel and get a refund. Lines close within 2 hours.

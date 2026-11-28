@@ -1,0 +1,23 @@
+{
+  "key": "c268491850b63d32e37baf1a",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1299,
+  "output_tokens": 33,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_956bfa4d-bb7d-45f5-a16b-3d657d0ed9f8",
+        "function": {
+          "arguments": "{\"url\":\"/account\"}",
+          "name": "open"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We have cancelled. Need to open account page and snapshot then finish."
+  }
+}

@@ -1,0 +1,15 @@
+# What Iris does without asking (CLAUDE.md §3). Edit freely; restart the agent after changes.
+
+# Merchants whose trials you want to KEEP: Iris will not cancel them.
+keep: []
+
+# Merchants whose *renewals* Iris may cancel. Renewal notices from anyone else
+# are notify-only. (Trial-start emails are cancelled unless the merchant is in `keep`.)
+cancel_list:
+  - streamco
+
+limits:
+  max_steps: 25          # planner turns per browser task
+  max_retries: 2         # extra cancel attempts per merchant before NEEDS_HUMAN
+  verify_grace_hours: 1  # run the ledger check this long after the trial converts
+  email_wait_seconds: 20 # how long to wait for a cancellation confirmation email

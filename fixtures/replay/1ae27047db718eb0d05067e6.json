@@ -1,0 +1,23 @@
+{
+  "key": "1ae27047db718eb0d05067e6",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 933,
+  "output_tokens": 25,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_6c10e72a-bbb1-46ee-8eec-9da23f841037",
+        "function": {
+          "arguments": "{\"ref\":\"e3\"}",
+          "name": "click"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "Now click sign in."
+  }
+}

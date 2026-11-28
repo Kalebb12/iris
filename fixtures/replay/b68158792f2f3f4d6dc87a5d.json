@@ -1,0 +1,23 @@
+{
+  "key": "b68158792f2f3f4d6dc87a5d",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 980,
+  "output_tokens": 35,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_23ee11b0-b2c2-487b-94fd-a8633593c5ff",
+        "function": {
+          "arguments": "{}",
+          "name": "snapshot"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "Now we are on /account page. Need to find subscription or free trial cancellation. Let's snapshot."
+  }
+}

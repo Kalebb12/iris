@@ -1,0 +1,15 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=streamco.mock.local; dkim=pass header.d=streamco.mock.local; dmarc=pass header.from=streamco.mock.local
+From: StreamCo <no-reply@streamco.mock.local>
+To: you@iris.mock.local
+Subject: Your StreamCo membership has been cancelled
+Date: Fri, 27 Nov 2026 21:00:00 +0000
+Message-ID: <cancel-1@streamco.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+We've cancelled your StreamCo Premium membership on 27 November 2026.
+You will not be charged. Access ends on 4 December 2026.
+
+— StreamCo

@@ -1,0 +1,18 @@
+Authentication-Results: mx.mock.local; spf=pass smtp.mailfrom=streamco.mock.local; dkim=pass header.d=streamco.mock.local; dmarc=pass header.from=streamco.mock.local
+From: StreamCo <no-reply@streamco.mock.local>
+To: you@iris.mock.local
+Subject: Welcome to StreamCo — your 7-day free trial has started
+Date: Fri, 27 Nov 2026 19:30:00 +0000
+Message-ID: <trial-1@streamco.mock.local>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi there,
+
+Your StreamCo Premium free trial has started. Enjoy unlimited streaming for 7 days.
+
+Your trial ends on 4 December 2026. After that, your card ending 4821 will be charged $9.99 per month unless you cancel before then.
+
+Manage your membership any time from your account page.
+
+— The StreamCo team

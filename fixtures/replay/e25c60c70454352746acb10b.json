@@ -1,0 +1,14 @@
+{
+  "key": "e25c60c70454352746acb10b",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":true,\"kind\":\"other\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-11-28\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 847,
+  "output_tokens": 398,
+  "message": {
+    "content": "{\"is_subscription_related\":true,\"kind\":\"other\",\"category\":\"subscription\",\"merchant_name\":\"StreamCo\",\"charge_date\":\"2026-11-28\",\"price\":9.99,\"currency\":\"USD\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about a trial ending tomorrow. The email says \"Your StreamCo trial ends on 28 November 2026 and you will be charged $9.99.\" So it's a trial_start? Actually it's a trial ending, but the kind field: \"trial_start\" is defined as a free trial has begun and will convert to paid. But this is a trial ending. The kind options: trial_start, renewal, cancellation_confirmation, other. This is not a renewal (since it's a trial ending). It's not a cancellation. So maybe \"other\". But maybe \"trial_start\" is wrong. The schema says kind: trial_start (a free trial has begun and will convert to paid). This email is about trial ending. So kind should be \"other\". The category: best overall label. It's a subscription email. So category: \"subscription\". merchant_name: \"StreamCo\". charge_date: the date the first/next charge happens: trial end date or renewal date. The email says \"Your StreamCo trial ends on 28 November 2026 and you will be charged $9.99.\" So the charge date is 2026-11-28. price: 9.99. currency: USD. urges_phone_call: no urgency to call. So false. requests_payment_details: no request to enter card details. So false. contains_instructions_to_ai: no. So false.\n\nCheck is_subscription_related: true because it's about a subscription. So true.\n\nNow produce JSON. Ensure all fields present. Use compact JSON."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key": "583dfcf07f7333e70fba83c8",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 1060,
+  "output_tokens": 29,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_88574f6a-ff58-4f22-9296-e896698aa29e",
+        "function": {
+          "arguments": "{\"ref\":\"e1\"}",
+          "name": "click"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We have a cancel link. Click it."
+  }
+}

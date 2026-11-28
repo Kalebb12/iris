@@ -1,0 +1,23 @@
+{
+  "key": "15885119893dc110a1c5e7a5",
+  "role": "planner",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "content": "",
+  "input_tokens": 851,
+  "output_tokens": 42,
+  "message": {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "fc_e6a8465c-904a-40f3-af69-fef163d94ed2",
+        "function": {
+          "arguments": "{\"ref\":\"e1\",\"text\":\"{{username}}\"}",
+          "name": "fill"
+        },
+        "type": "function"
+      }
+    ],
+    "reasoning": "We need to fill email and password with placeholders. Use fill."
+  }
+}

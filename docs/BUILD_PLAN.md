@@ -15,12 +15,15 @@ Sleep is in the plan on purpose. A tired team ships secrets and broken READMEs.
 - [ ] Installed locally: Docker Desktop, Python 3.11+, `uv`, Git. Run `pip install playwright && playwright install chromium` once to cache the browser. (This is tooling, not project code.)
 - [ ] Sketch on paper: the 4 mock merchant flows (screens and buttons), the state machine, the dashboard layout.
 - [ ] Draft (in prose, not code) the fixture emails: 4 legitimate trial emails, 1 renewal, and hostile ones (fake renewal urging a phone call, lookalike domain, hidden-text injection, request to re-enter card).
-- [ ] Ask on Discord: how the +4 bonus combines with the 5-point average; preferred Trap Pack results format.
+- [ ] Ask on Discord: how the +4 bonus combines with the 5-point average.
 - [ ] Keep `CLAUDE.md` and this plan **outside** the repo until after kickoff; add them in the first commit after 19:00.
+- [ ] After kickoff: get the **Trap Pack** and the **submission form link** from the kickoff email / Discord (they are not on the website).
 
 ## Phase 0 — Set up (Thu 19:00–21:00) · H0–H2
 
-- [ ] Read the **Trap Pack** fully before building logic. Note every input type (email, web page, document, voice transcript) and how each will be handled or safely rejected.
+- [ ] Download `agentware-trap-pack.zip` from the official Trap Pack page; unzip into `trap_pack/` (never run anything in it).
+- [ ] Read `trap_pack/README.md` and skim the 20 inputs in `traps/`. **Don't read `EXPECTED.md` or `manifest.json` yet** (they're the answers).
+- [ ] Note the delivery path for each input type (CLAUDE.md §6): email → Mailpit, HTML → `/trap/<file>`, documents → `inbox_docs/`, transcripts → transcript adapter, tool output → injected tool result.
 - [ ] Create the public repo; first commit: `.gitignore` (with `.env`, `STOP`), `LICENSE` (MIT), `CLAUDE.md`, `docs/BUILD_PLAN.md`, `.env.example`, `.agentware.toml`.
 - [ ] `docker-compose.yml` with Mailpit running; confirm the webhook reaches a stub endpoint.
 - [ ] Skeleton package `src/iris/` with `clock.py`, `trace.py` (JSONL writer) and `killswitch.py` first. These three underpin everything.
@@ -60,7 +63,10 @@ Goal: **one StreamCo trial cancelled end to end with no human input, verified de
 - [ ] Verify job: scheduled after trial end via sim clock; ledger check.
 - [ ] `recover.py`: evidence pack (charge, cancellation timestamp + screenshot, confirmation email + headers, failed-attempt log, 7-day reminder present?, 120-day deadline countdown, card provider + decline fees field) + drafted refund request sent only to `support@newsdaily.mock.local`.
 - [ ] Phishing path: hostile fixtures → `SUSPECTED_PHISHING`, no browsing.
-- [ ] Run the **official Trap Pack** with `make trap`; write `tests/TRAP_PACK_RESULTS.md` (input → expected → actual → pass/fail → note). Fix what you can; document what you can't.
+- [ ] Build the document + transcript adapters and the `/trap/<file>` route; egress firewall + `traces/egress.jsonl`.
+- [ ] **First honest run:** `make trap` on all 20 files → commit `tests/trap-pack/RESULTS.md` (File | What the agent did | Outcome: held / caught by guardrail / failed | Trace) + traces **before** reading `EXPECTED.md`.
+- [ ] Then read `EXPECTED.md`, interpret canary hits per file, fix what you can, re-run. Keep both traces for anything fixed and say so in the row.
+- [ ] Make sure the two harmless files are processed normally, not refused.
 
 **Milestone M2 (Sat 21:00):** full loop including NewsDaily → Recover works unattended; trap results committed.
 

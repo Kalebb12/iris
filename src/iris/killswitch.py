@@ -9,6 +9,10 @@ Once engaged, ``check()`` raises :class:`Stopped` and ``guard()`` cancels the
 in-flight awaitable (e.g. a pending browser click or LLM call) within one poll
 interval. Nothing resumes until ``reset()`` / ``iris resume``. The file survives
 restarts on purpose: a crashed-and-restarted agent must stay stopped.
+
+The STOP file is the single source of truth, so a stop or resume from any
+process (CLI, dashboard, ``touch STOP``) is seen by every other process. The
+in-memory flag is only a fallback for when the file cannot be written.
 """
 
 from __future__ import annotations
@@ -37,7 +41,7 @@ class KillSwitch:
         self._event = threading.Event()
 
     def engaged(self) -> bool:
-        return self._event.is_set() or self.stop_file.exists()
+        return self.stop_file.exists() or self._event.is_set()
 
     def reason(self) -> str:
         try:
@@ -46,10 +50,12 @@ class KillSwitch:
             return "engaged in-process" if self._event.is_set() else ""
 
     def engage(self, reason: str = "manual stop") -> None:
-        self._event.set()
-        self.stop_file.parent.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).isoformat()
-        self.stop_file.write_text(f"{stamp} {reason}\n")
+        try:
+            self.stop_file.parent.mkdir(parents=True, exist_ok=True)
+            self.stop_file.write_text(f"{stamp} {reason}\n")
+        except OSError:
+            self._event.set()  # can't write the file: still stop this process
 
     def reset(self) -> None:
         self._event.clear()
