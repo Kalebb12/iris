@@ -28,7 +28,7 @@ agent:    ## run the agent on this machine (uses .env if present; replay mode wi
 	docker compose stop agent 2>/dev/null || true
 	set -a; [ -f .env ] && . ./.env; set +a; \
 	  MAILPIT_API=http://localhost:8025 BANK_URL=http://localhost:8200 IRIS_MAIL_POLL_SECONDS=2 \
-	  $(PY) -m uvicorn iris.app:app --host 127.0.0.1 --port 8000
+	  $(PY) -m uvicorn iris.app:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 3
 
 trap:     ## deliver all 20 Trap Pack files the real way, unattended → tests/trap-pack/RESULTS.md (RUN=name)
 	$(PY) scripts/trap.py $(if $(RUN),--run $(RUN)) $(if $(ONLY),--only $(ONLY))
