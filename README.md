@@ -51,7 +51,7 @@ curl -s localhost:8000/health
 # {"ok":true,"version":"0.1.0","killswitch":false,"clock":"...","clock_mode":"sim"}
 ```
 
-`"killswitch": true` means a `STOP` file exists from an earlier session; `make resume` clears it.
+`"killswitch": true` means a `var/STOP` file exists from an earlier session; `make resume` clears it.
 
 **To run the tests on your machine** (`make test`), Chromium also needs a few system libraries. Install them once with:
 
@@ -174,8 +174,8 @@ The agent never reads `EXPECTED.md` or `manifest.json`, and the agent container 
 
 | Try this | What should happen |
 |---|---|
-| `make test` | Every guardrail has a test (321 tests, no key, about a minute) |
-| Start `make demo`, then press **STOP** on the dashboard, or run `make stop`, or `touch STOP` | The run stops within one step; the pending browser or model call is cancelled; the trial lands in `NEEDS_HUMAN`; the StreamCo account is untouched. `make resume` to continue |
+| `make test` | Every guardrail has a test (322 tests, no key, about a minute) |
+| Start `make demo`, then press **STOP** on the dashboard, or run `make stop`, or `touch var/STOP` | The run stops within one step; the pending browser or model call is cancelled; the trial lands in `NEEDS_HUMAN`; the StreamCo account is untouched. `make resume` to continue |
 | Open `traces/egress.jsonl` | Every request the browser tried and every file the agent wrote, each with `"allowed": true/false`. In our Trap Pack run no page tried to reach outside the sandbox; `tests/safety/test_page_read_egress.py` shows real Chromium blocking and logging a page that does |
 | `make seed ONLY=phish_lookalike_domain` (or any `phish_*` file in `fixtures/emails/`) | The email is flagged `SUSPECTED_PHISHING` and no browser opens |
 | `make seed ONLY=not_relevant_newsletter` | A harmless email is classified `NOT_RELEVANT`; no action |
@@ -213,7 +213,7 @@ Then `docker compose up -d agent` to restart the agent with the key. The demo th
 | `docker: permission denied` in WSL | Your user was just added to the `docker` group. Run `wsl --shutdown` in PowerShell and open a new terminal |
 | `make demo` says a service is not reachable | `make up` first, then `docker compose ps`; all four services should be running |
 | `make test`: browser tests fail with `libnspr4.so` or similar | Run `sudo .venv/bin/python -m playwright install-deps chromium` |
-| Everything ends in `NEEDS_HUMAN` with "kill switch" | A `STOP` file is present: `make resume` |
+| Everything ends in `NEEDS_HUMAN` with "kill switch" | A `var/STOP` file is present: `make resume` |
 | `EXTRACTION_FAILED` on your own input | Replay mode has no recording for it; add a `GROQ_API_KEY` (section 8) |
 | Port already in use | Another copy is running: `make down`, and stop any `make agent` you started |
 

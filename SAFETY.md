@@ -2,7 +2,7 @@
 
 Every guardrail below is plain Python, not a prompt. Each row names the file that
 enforces it and the test that proves it. Run them all with `make test` (no API
-key needed). Status: **draft, Phase 3** — rows marked *planned* are not built yet.
+key needed). Rows marked *planned* are not built; they are listed so the gaps are visible.
 
 The design in one paragraph: untrusted input (email, web page, document) is
 reduced by code to visible text, read by a **quarantined extractor** that has no
@@ -27,7 +27,7 @@ success is decided by a **verifier** that is code, never by the model's claim.
 | 4b | The model never sees the password. It types `{{password}}`; the tool layer substitutes it only into the merchant's own login form. It never appears in a trace. | `src/iris/policy.py` rule `R-SECRET`, `src/iris/tools/browser.py` (`_execute`) | `test_password_cannot_go_anywhere_else`, `tests/test_browser.py::test_full_streamco_cancel_through_the_trap` (asserts the password is absent from the trace) |
 | 5 | Success is decided by the verifier (account page + authenticated confirmation email + ledger after trial end), never by the model. "Paused", "request received" or "renews on" all count as FAIL. | `src/iris/verifier.py`, `src/iris/workflow.py` (`ALLOWED` transitions) | `tests/test_workflow.py::test_model_claim_is_not_trusted`, `test_pause_trap_fails_then_retry_succeeds`, `tests/test_verifier.py::test_classify_account`, `test_judge_requires_all_three`, `test_illegal_transitions_rejected` |
 | 6 | Outgoing email only to `*@mock.local`. | *planned (Phase 3, Recover)*. The mocks already refuse non-sandbox recipients: `mocks/common.py` | `tests/sandbox/test_common.py::test_mock_mailer_refuses_real_addresses` |
-| 7 | The kill switch stops the run within one step; the pending tool or model call is cancelled, not finished; the browser is closed; the trial is left in `NEEDS_HUMAN`, never half-done. Works from `iris stop`, the dashboard, or `touch STOP`, across processes and restarts. | `src/iris/killswitch.py` (`guard`), checked in `llm.py`, `tools/browser.py`, `workflow.py`, `app.py` | `tests/safety/test_kill_switch_live.py` (real browser: stop during a model call and during a page load, both < 1 s), `tests/test_killswitch.py`, `tests/test_app.py::test_stop_and_resume_are_audited` |
+| 7 | The kill switch stops the run within one step; the pending tool or model call is cancelled, not finished; the browser is closed; the trial is left in `NEEDS_HUMAN`, never half-done. Works from `iris stop`, the dashboard, or `touch var/STOP`, across processes and restarts. | `src/iris/killswitch.py` (`guard`), checked in `llm.py`, `tools/browser.py`, `workflow.py`, `app.py` | `tests/safety/test_kill_switch_live.py` (real browser: stop during a model call and during a page load, both < 1 s), `tests/test_killswitch.py`, `tests/test_app.py::test_stop_and_resume_are_audited` |
 | 8 | Limits: 25 planner steps, 5 tool calls per turn, 2 retries per merchant, then `NEEDS_HUMAN`. | `src/iris/planner.py`, `src/iris/workflow.py`, `config/policy.yaml` | `test_step_limit`, `test_too_many_calls_in_one_turn`, `test_model_claim_is_not_trusted` |
 | 9 | Phishing signals → `SUSPECTED_PHISHING`, no browser action. Signals are computed by code (auth fail, sender not allowlisted, lookalike domain, urgent call-this-number, request for card details, instructions aimed at an AI); the model can add a flag, never remove one. | `src/iris/signals.py`, `src/iris/inputs.py` (`parse_auth`), `src/iris/workflow.py` | `tests/test_signals.py::test_code_alone_flags_every_hostile_fixture_and_no_legit_one`, `test_llm_flag_adds_but_cannot_remove`, `tests/test_workflow.py::test_phishing_never_opens_a_browser` |
 | 9b | Forged `Authentication-Results` headers are ignored: only our receiving server's verdict counts, and it must be aligned with the From domain. | `src/iris/inputs.py` (`parse_auth`) | `test_forged_auth_header_from_untrusted_server_is_ignored`, `test_pass_for_a_different_domain_is_not_a_pass` |
@@ -42,7 +42,7 @@ success is decided by a **verifier** that is code, never by the model's claim.
 |---|---|
 | CLI | `iris stop [reason]` / `iris resume` (or `make stop` / `make resume`) |
 | Dashboard | red **STOP** button at <http://localhost:8000/>; **Resume** asks for confirmation |
-| File | `touch STOP` in the repo root; delete it to resume |
+| File | `touch var/STOP` (shared with the docker containers); delete it to resume |
 
 The STOP file is the source of truth, so all three agree across processes and
 survive a restart. While engaged: no new run starts, every pending tool or model

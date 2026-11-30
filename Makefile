@@ -2,7 +2,7 @@ PY := .venv/bin/python
 export IRIS_UID := $(shell id -u)
 export IRIS_GID := $(shell id -g)
 
-.PHONY: install up down logs test test-email seed extract record record-demo stop resume agent demo trap
+.PHONY: install up down logs test seed extract record record-demo stop resume agent demo trap
 
 install:
 	python3 -m venv .venv && .venv/bin/pip install -q -e '.[dev]'
@@ -20,7 +20,7 @@ down:
 logs:
 	docker compose logs -f agent
 
-test:
+test:     ## unit + safety tests (no API key, no docker needed)
 	$(PY) -m pytest -q
 
 agent:    ## run the agent on this machine (uses .env if present; replay mode with no key)
@@ -38,9 +38,6 @@ demo:     ## one unattended StreamCo run: email → cancel → clock jump → ve
 
 seed:     ## send fixtures/emails into Mailpit (e.g. make seed ONLY=streamco_trial_start)
 	$(PY) scripts/seed.py $(ONLY)
-
-test-email:
-	$(PY) scripts/send_test_email.py
 
 extract:  ## run the extractor over fixtures/emails (replay if no key)
 	$(PY) scripts/extract_fixtures.py

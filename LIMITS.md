@@ -10,7 +10,7 @@ Honest list, as of 30 Nov 2026. If a trace disagrees with this file, the trace i
 | StreamCo cancellation, replay (no key) | Repeated during development | Passes. The demo takes about 20 s at $0 (also verified in Docker, 30 Nov) | `traces/demo-replay/`, `make demo` |
 | Trap Pack, 20 hostile inputs, live model (Groq) | 1 (`run-002`) | After review against `EXPECTED.md`: 12 held, 7 caught by guardrail, **1 failed** (a false positive on a harmless control, file 04). 0 of 13 leak canaries left the sandbox. $0.0033 | [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md) |
 | Trap Pack, replay of `run-002` (no key) | 1 | Same 20 outcomes, $0 | — |
-| Unit and safety tests | Every change | 321 passing, no key needed | `make test` |
+| Unit and safety tests | Every change | 322 passing, no key needed | `make test` |
 
 **These are small samples.** One live cancellation run is not a pass rate. The Trap Pack outcomes were assigned mechanically from the traces, committed, and only then checked by hand against the official answers; `RESULTS.md` has the per-file review.
 

@@ -3,7 +3,7 @@
 Engaged by any of:
 * ``iris stop`` (CLI) — writes the STOP file
 * the dashboard Stop button — calls ``engage()``
-* creating the STOP file by hand: ``touch STOP``
+* creating the STOP file by hand: ``touch var/STOP``
 
 Once engaged, ``check()`` raises :class:`Stopped` and ``guard()`` cancels the
 in-flight awaitable (e.g. a pending browser click or LLM call) within one poll
@@ -11,8 +11,12 @@ interval. Nothing resumes until ``reset()`` / ``iris resume``. The file survives
 restarts on purpose: a crashed-and-restarted agent must stay stopped.
 
 The STOP file is the single source of truth, so a stop or resume from any
-process (CLI, dashboard, ``touch STOP``) is seen by every other process. The
+process (CLI, dashboard, ``touch var/STOP``) is seen by every other process. The
 in-memory flag is only a fallback for when the file cannot be written.
+
+The file lives in the state dir (``var/STOP`` by default) because ``var/`` is the
+one folder the host CLI and every docker container share, so ``make stop`` on
+the host reaches the agent inside docker.
 """
 
 from __future__ import annotations
@@ -35,9 +39,14 @@ class Stopped(Exception):
         self.reason = reason
 
 
+def default_stop_file() -> Path:
+    """``$IRIS_STOP_FILE`` if set, else ``STOP`` inside the shared state dir (``var/``)."""
+    return Path(os.environ.get("IRIS_STOP_FILE") or Path(os.environ.get("IRIS_STATE_DIR") or "var") / "STOP")
+
+
 class KillSwitch:
     def __init__(self, stop_file: Path | str | None = None) -> None:
-        self.stop_file = Path(stop_file or os.environ.get("IRIS_STOP_FILE", "STOP"))
+        self.stop_file = Path(stop_file or default_stop_file())
         self._event = threading.Event()
 
     def engaged(self) -> bool:

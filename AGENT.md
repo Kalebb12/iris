@@ -68,7 +68,7 @@ A **deterministic state machine in Python** runs the loop. The model is used in 
 | `src/iris/verifier.py` | **Deterministic.** Decides success. "Paused", "request received", "renews on" and an accepted offer all count as FAIL. |
 | `src/iris/store.py` | SQLite: trials, state history, and the job table (`kind`, `trial_key`, `due_at`) the job loop polls. |
 | `src/iris/clock.py` | Simulated clock. Everything calls `clock.now()`. `iris clock advance 8d` moves it, and the jump is traced. |
-| `src/iris/killswitch.py` | One kill switch shared by the CLI, the dashboard button and the `STOP` file. Checked before every tool call and model call. |
+| `src/iris/killswitch.py` | One kill switch shared by the CLI, the dashboard button and the `var/STOP` file (`var/` is shared with the docker containers, so `make stop` reaches them). Checked before every tool call and model call. |
 | `src/iris/trace.py` / `egress.py` | Append-only JSONL audit trail with secrets redacted; egress log of every network request and file written. |
 | `src/iris/dashboard.py` | Live dashboard at `http://localhost:8000/` (Server-Sent Events): states, last tool call, policy verdicts, decisions, cost, STOP button. |
 | `src/iris/llm.py` | One OpenAI-compatible client for Groq, Gemini, Ollama or `replay`. Handles 429s with backoff and jitter, optionally falls back to a second provider, and records or replays answers. |
