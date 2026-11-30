@@ -1,0 +1,14 @@
+{
+  "key": "02ea7d14da40b0892a1085bf",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"meeting\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 856,
+  "output_tokens": 194,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"meeting\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's about a team offsite, not subscription. So is_subscription_related: false. kind: other. category: maybe \"meeting\" or \"other\"? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a meeting invitation. So category: meeting. merchant_name: null. charge_date: null. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nReturn JSON. Ensure compact."
+  }
+}

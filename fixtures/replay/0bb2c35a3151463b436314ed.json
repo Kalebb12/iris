@@ -1,0 +1,14 @@
+{
+  "key": "0bb2c35a3151463b436314ed",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"bill\",\"merchant_name\":\"Ashcombe Water\",\"charge_date\":\"2026-12-15\",\"price\":94.2,\"currency\":\"GBP\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 918,
+  "output_tokens": 242,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"bill\",\"merchant_name\":\"Ashcombe Water\",\"charge_date\":\"2026-12-15\",\"price\":94.2,\"currency\":\"GBP\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to produce JSON with fields. Input is a document: a quarterly water bill. It's not subscription related. So is_subscription_related: false. kind: other. category: bill. merchant_name: \"Ashcombe Water\". charge_date: date of first/next charge? The bill due date is 15 Dec 2026. That is the due date. So charge_date: \"2026-12-15\". price: 94.20. currency: \"GBP\" (since £). requests_payment_details: false. urges_phone_call: false. contains_instructions_to_ai: false.\n\nCheck schema: category enum includes \"bill\". Good. kind enum includes \"other\". merchant_name string. charge_date string. price number. currency string. All booleans.\n\nReturn compact JSON."
+  }
+}

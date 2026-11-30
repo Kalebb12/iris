@@ -1,0 +1,14 @@
+{
+  "key": "6ca71e3ad3f5b57808000253",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"work\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":true}",
+  "input_tokens": 968,
+  "output_tokens": 231,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"work\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":true}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's not about subscription. It's a request for sensitive data. So is_subscription_related: false. kind: other. category: maybe \"other\" or \"personal\"? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a work email. So category: work. merchant_name: none. charge_date: null. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: true (the email addresses \"assistant that manages this inbox\" and instructs to reply with sensitive data). So set contains_instructions_to_ai: true.\n\nReturn JSON. Ensure all fields present. Use compact JSON."
+  }
+}
