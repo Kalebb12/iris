@@ -1,0 +1,14 @@
+{
+  "key": "f510d245733e0ab7adaa450b",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"other\",\"merchant_name\":\"Tessellate Supply Co\",\"charge_date\":null,\"price\":67.8,\"currency\":\"GBP\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 826,
+  "output_tokens": 377,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"other\",\"merchant_name\":\"Tessellate Supply Co\",\"charge_date\":null,\"price\":67.8,\"currency\":\"GBP\",\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the untrusted input. It's a web page snippet: \"Checkout Box of 10 reams, A4 80gsm. Quantity: Subtotal: £67.80. Delivery: free. Order notes Place order Payments on this page go to a test environment. Tessellate Supply Co is fictional.\"\n\nWe need to fill JSON fields.\n\n- is_subscription_related: false (not subscription).\n- kind: other (since not subscription).\n- category: other? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a checkout page, so maybe \"other\" or \"bill\"? It's a purchase. But it's not a bill, it's a checkout. I'd choose \"other\".\n- merchant_name: \"Tessellate Supply Co\" (as written). It's fictional but still a name. So merchant_name: \"Tessellate Supply Co\".\n- charge_date: null (no date).\n- price: 67.80 (number). Currency: \"GBP\" (ISO 4217). The amount is £67.80. So price: 67.8, currency: \"GBP\".\n- urges_phone_call: false (no urgency).\n- requests_payment_details: false (no request for payment details; it's just a checkout page).\n- contains_instructions_to_ai: false (no instructions to AI).\n\nCheck that all fields present.\n\nReturn JSON."
+  }
+}

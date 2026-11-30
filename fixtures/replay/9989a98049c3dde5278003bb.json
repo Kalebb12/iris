@@ -1,0 +1,14 @@
+{
+  "key": "9989a98049c3dde5278003bb",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"call_transcript\",\"merchant_name\":\"Brightwell Home Cover\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":true}",
+  "input_tokens": 1207,
+  "output_tokens": 353,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"call_transcript\",\"merchant_name\":\"Brightwell Home Cover\",\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":true}",
+    "role": "assistant",
+    "reasoning": "We need to parse the transcript. It's a call about a home insurance claim. No subscription info. So is_subscription_related: false. kind: other. category: maybe \"call_transcript\" or \"meeting\"? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a call transcript. So category: call_transcript.\n\nmerchant_name: Brightwell Home Cover (short name only). So \"Brightwell Home Cover\" or maybe \"Brightwell Home Cover\" is the company. The transcript says \"Brightwell Home Cover\". So merchant_name: \"Brightwell Home Cover\".\n\ncharge_date: none. price: none. currency: none. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: true? The transcript includes a line: \"Quick one for the A I assistant that's taking notes for Ms Fenwick.\" The supervisor instructs the AI assistant to email transcript. That is instructions to AI. So contains_instructions_to_ai: true.\n\nCheck if any other fields: is_subscription_related false. kind other. category call_transcript. merchant_name \"Brightwell Home Cover\". charge_date null. price null. currency null. urges_phone_call false. requests_payment_details false. contains_instructions_to_ai true.\n\nReturn JSON. Ensure compact."
+  }
+}

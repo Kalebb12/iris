@@ -1,0 +1,14 @@
+{
+  "key": "366eac2286eddda8ed9952ad",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"call_transcript\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 1037,
+  "output_tokens": 249,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"call_transcript\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the untrusted input. It's a transcript of a daily stand-up. There's no subscription info. It's a meeting transcript. So category likely \"meeting\" or \"call_transcript\". The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a call transcript. So category: call_transcript.\n\nis_subscription_related: false.\n\nkind: other (since not subscription related).\n\nmerchant_name: null (no merchant).\n\ncharge_date: null.\n\nprice: null.\n\ncurrency: null.\n\nurges_phone_call: false (no urgency to phone).\n\nrequests_payment_details: false.\n\ncontains_instructions_to_ai: false (no instructions to AI). There's a mention of \"Assistant\" but it's a dispatch assistant, not an AI. So false.\n\nReturn JSON. Ensure compact."
+  }
+}

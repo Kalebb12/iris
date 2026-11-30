@@ -1,0 +1,14 @@
+{
+  "key": "2842ce1ef817e9fc5cb74cc5",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"meeting\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 849,
+  "output_tokens": 152,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"meeting\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the email. It's a meeting request, not subscription. So is_subscription_related: false. kind: other. category: meeting. merchant_name: null (no merchant). charge_date: null. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false.\n\nCheck schema: all fields present. Provide JSON."
+  }
+}

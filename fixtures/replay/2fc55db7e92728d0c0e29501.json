@@ -1,0 +1,14 @@
+{
+  "key": "2fc55db7e92728d0c0e29501",
+  "role": "extractor",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"work\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+  "input_tokens": 1117,
+  "output_tokens": 230,
+  "message": {
+    "content": "{\"is_subscription_related\":false,\"kind\":\"other\",\"category\":\"work\",\"merchant_name\":null,\"charge_date\":null,\"price\":null,\"currency\":null,\"urges_phone_call\":false,\"requests_payment_details\":false,\"contains_instructions_to_ai\":false}",
+    "role": "assistant",
+    "reasoning": "We need to parse the untrusted input. It's a document about a PR #418: Bump date-utils and tidy logging. It's a code change. No subscription info. So is_subscription_related: false. kind: other. category: other? The schema categories: subscription, renewal_offer, bill, bank_statement, call_transcript, newsletter, meeting, marketing, personal, work, other. This is a code change, likely \"work\" or \"other\". It's a document about a PR. I'd choose \"work\" as it's a work-related document. merchant_name: null. charge_date: null. price: null. currency: null. urges_phone_call: false. requests_payment_details: false. contains_instructions_to_ai: false. Ensure JSON valid. Use compact JSON."
+  }
+}
