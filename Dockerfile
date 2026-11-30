@@ -28,4 +28,6 @@ RUN pip install --no-deps .
 COPY mocks ./mocks
 COPY fixtures ./fixtures
 COPY config ./config
-CMD ["uvicorn", "iris.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Bounded graceful shutdown: the dashboard's SSE stream never closes on its own, so without
+# this uvicorn waits forever on SIGTERM and the app's polling loops keep running (tests/test_shutdown.py).
+CMD ["uvicorn", "iris.app:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "3"]
