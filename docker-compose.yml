@@ -21,7 +21,7 @@ services:
       IRIS_CLOCK: sim
       IRIS_TRACE_DIR: /app/traces
       IRIS_STATE_DIR: /app/var
-      IRIS_STOP_FILE: /app/STOP
+      # STOP file = /app/var/STOP, the same file as var/STOP on the host (make stop / touch var/STOP)
       MAILPIT_API: http://mailpit:8025
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

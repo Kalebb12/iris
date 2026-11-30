@@ -84,3 +84,13 @@ def test_unwritable_stop_file_still_stops_in_process(tmp_path):
     (tmp_path / "no-such-dir").write_text("a file where a dir should be")
     ks.engage("x")
     assert ks.engaged()
+
+
+def test_default_stop_file_is_in_the_shared_state_dir(monkeypatch, tmp_path):
+    """The host CLI and the docker agent share only var/, so the default STOP file must live there."""
+    monkeypatch.delenv("IRIS_STOP_FILE", raising=False)
+    monkeypatch.setenv("IRIS_STATE_DIR", str(tmp_path / "var"))
+    agent, cli = KillSwitch(), KillSwitch()
+    assert agent.stop_file == tmp_path / "var" / "STOP"
+    cli.engage("make stop")
+    assert agent.engaged()
