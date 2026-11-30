@@ -1,3 +1,3 @@
 track = "T2 Life Admin"
-pitch = "Iris cancels your free trial before it charges, checks the cancellation really held, and builds the evidence to get your money back if it didn't."
+pitch = "Iris cancels your free trial before it charges, then checks in code that the cancellation really held and that no charge was posted, and flags it for you if you were billed anyway."
 license = "MIT"
