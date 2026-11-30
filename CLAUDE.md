@@ -80,7 +80,7 @@ A **deterministic workflow** (state machine in Python) orchestrates the loop. Th
 | `src/iris/jobs.py` | Tiny job runner over SQLite (`due_at`, `kind`, `payload`), polled each tick. (No APScheduler: a sim clock is simpler with our own loop.) |
 | `src/iris/trace.py` | Append-only JSONL per run in `traces/`. Events: `run_start`, `observation`, `llm_call`, `decision`, `tool_call`, `policy_verdict`, `tool_result`, `verifier_result`, `state_change`, `error`, `retry`, `kill`, `run_end`. Each has `ts` (sim + wall), `run_id`, `step`, and `cost_usd` when relevant. |
 | `src/iris/killswitch.py` | One shared `asyncio.Event`. Checked before **every** tool call and LLM call; when set, pending tasks are cancelled, the browser context is closed, and `kill` is traced. Triggered by `iris stop`, the dashboard button, or the file `STOP` existing in the repo root. |
-| `src/iris/dashboard/` | FastAPI + Server-Sent Events. Live: current state, step, last tool call, policy verdicts, decision + reason, cost so far, kill button. |
+| `src/iris/dashboard.py` + `dashboard.html` | FastAPI + Server-Sent Events. Live: current state, step, last tool call, policy verdicts, decision + reason, cost so far, kill button. |
 | `src/iris/llm.py` | One OpenAI-compatible client. Providers: `groq` (default), `gemini`, `ollama`, `replay`. Replay mode reads recorded LLM responses from `fixtures/replay/` so judges can run with **no key**. Handles 429 with exponential backoff + jitter; after max retries, pause the job, don't crash. |
 
 ### Sandbox (docker compose)
