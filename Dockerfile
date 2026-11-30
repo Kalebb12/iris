@@ -3,9 +3,11 @@
 
 FROM python:3.12-slim AS deps
 WORKDIR /app
-ENV PYTHONPATH=/app PIP_NO_CACHE_DIR=1
+ENV PYTHONPATH=/app
 COPY requirements.txt ./
-RUN pip install -r requirements.txt
+# pip's download cache lives in a BuildKit cache mount, outside the image: a build that
+# fails halfway (dropped connection) keeps the wheels it already fetched for the next try.
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 
 # --- mocks (merchants, bank): no browser needed
 FROM deps AS base
