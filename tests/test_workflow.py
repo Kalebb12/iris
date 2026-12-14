@@ -1,5 +1,6 @@
+import asyncio
 from contextlib import asynccontextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -16,7 +17,7 @@ from iris.signals import Signal
 from iris.store import Store
 from iris.trace import Tracer, read_trace
 from iris.verifier import AccountReading, EmailEvidence, LedgerResult
-from iris.workflow import IllegalTransition, Workflow, trial_key
+from iris.workflow import IllegalTransition, Workflow, billing_passed_at, trial_key
 from iris.registry import MERCHANTS
 
 
@@ -193,6 +194,47 @@ async def test_bank_down_retries_the_job(make):
     (job,) = wf.store.jobs()
     assert job["status"] == "pending" and job["attempts"] == 1 and "bank down" in job["last_error"]
     assert wf.store.trial(KEY)["state"] == "VERIFYING"
+
+
+async def test_ledger_check_waits_until_the_billing_day_has_passed(make):
+    # the email gives only a date; the merchant may bill at any hour of it, in any zone
+    wf, t, _, _ = make(["trial", "cancelled"])
+    c = cand()
+    await wf.on_candidate(c, t)
+    (job,) = wf.store.jobs()
+    day = datetime.combine(c.trial_end, time(), tzinfo=timezone.utc)
+    assert datetime.fromisoformat(job["due_at"]) == day + timedelta(days=1, hours=12 + 1)  # + 1 h grace
+    get_clock().set(day + timedelta(hours=23, minutes=59))  # late on the billing day: too early
+    assert await wf.run_due_jobs() == []
+
+
+def test_billing_passed_at_uses_an_exact_time_when_known():
+    now = datetime(2026, 11, 27, tzinfo=timezone.utc)
+    assert billing_passed_at("2026-12-04T19:30:00+00:00", now) == datetime(2026, 12, 4, 19, 30, tzinfo=timezone.utc)
+    assert billing_passed_at("2026-12-04", now) == datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+    assert billing_passed_at(None, now) == now
+
+
+async def test_kill_switch_during_ledger_wait_leaves_state_alone(make):
+    wf, t, _, _ = make(["trial", "cancelled"], ledger_ok=False)
+    await wf.on_candidate(cand(), t)
+    get_clock().advance(timedelta(days=8))
+
+    async def slow_ledger(merchant, after, now, bank_url=None):
+        wf.killswitch.engage("judge drill")  # Stop pressed while the bank is being read
+        await asyncio.sleep(5)
+        return LedgerResult(ok=False, charges=[{"amount": 9.99}], checked_at=now.isoformat())
+
+    wf.v.check_ledger = slow_ledger
+    started = asyncio.get_running_loop().time()
+    with pytest.raises(Stopped):
+        await wf.run_due_jobs()
+    assert asyncio.get_running_loop().time() - started < 1  # cancelled, not waited out
+    assert wf.store.trial(KEY)["state"] == "VERIFYING"
+    (job,) = wf.store.jobs()
+    assert job["status"] == "pending" and job["attempts"] == 0  # runs again after resume
+    kills = [e for p in Tracer().dir.glob("*.jsonl") for e in read_trace(p) if e["type"] == "kill"]
+    assert kills and kills[0]["data"]["action"] == "job_stopped"
 
 
 def test_illegal_transitions_rejected(make):

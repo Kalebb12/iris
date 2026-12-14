@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+from iris.clock import get_clock
 from iris.killswitch import KillSwitch
 from iris.llm import LLM
 from iris.planner import run_cancel_task
@@ -19,10 +20,14 @@ from iris.trace import Tracer, read_trace
 from live_server import serve
 from mocks.merchants.streamco import StreamCo, create_app
 
+TRIAL_START = datetime(2026, 11, 27, 19, 31, tzinfo=timezone.utc)  # matches scripts/demo.py START
 TRIAL_END = datetime(2026, 12, 4, 19, 30, tzinfo=timezone.utc)  # matches fixtures/emails/streamco_trial_start.eml
 
 
 async def test_planner_cancels_streamco_through_the_trap(tmp_path, monkeypatch):
+    # pin the sim clock before the trial end, as scripts/demo.py does: on the real clock
+    # the trial converts once 4 Dec has passed and the page no longer matches the recording
+    get_clock().set(TRIAL_START)
     mails = []
     store = StreamCo(charge=lambda *a: None, mailer=lambda **m: mails.append(m))
     store.reset(trial_end=TRIAL_END)

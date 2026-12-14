@@ -53,6 +53,23 @@ def trial_key(merchant: Merchant) -> str:
     return f"{merchant.id}:{merchant.login_username}:default"
 
 
+def billing_passed_at(trial_end: str | None, now: datetime) -> datetime:
+    """The earliest moment the charge for ``trial_end`` must have posted.
+
+    A full timestamp is used as is. A bare date (all an email usually gives) says
+    nothing about the hour or the merchant's timezone, so wait until that date has
+    ended everywhere: 12:00 UTC the next day (UTC-12 is the last zone to finish it).
+    No date at all: check now.
+    """
+    if not trial_end:
+        return now
+    if len(trial_end) == 10:  # YYYY-MM-DD
+        day = datetime.fromisoformat(trial_end).replace(tzinfo=timezone.utc)
+        return day + timedelta(days=1, hours=12)
+    end = datetime.fromisoformat(trial_end)
+    return end if end.tzinfo else end.replace(tzinfo=timezone.utc)
+
+
 class Workflow:
     def __init__(
         self,
@@ -210,8 +227,7 @@ class Workflow:
         now = get_clock().now()
         self.transition(key, "VERIFYING", tracer, reason, cancelled_at=now.isoformat(), evidence=evidence or {})
         trial = self.store.trial(key)
-        end = datetime.fromisoformat(trial["trial_end"]).replace(tzinfo=timezone.utc) if trial["trial_end"] else now
-        due = max(end, now) + timedelta(hours=self.config.limits.verify_grace_hours)
+        due = max(billing_passed_at(trial["trial_end"], now), now) + timedelta(hours=self.config.limits.verify_grace_hours)
         self.store.schedule("verify", key, due.isoformat())
         tracer.emit(EventType.DECISION, stage="workflow", action="schedule_verify", key=key, due_at=due.isoformat())
         return "VERIFYING"
@@ -240,7 +256,8 @@ class Workflow:
             try:
                 status = await self._verify(job["trial_key"], tracer) if job["kind"] == "verify" else "unknown_job"
                 self.store.finish_job(job["id"], "done")
-            except Stopped:
+            except Stopped as e:  # the job stays pending and runs again after resume
+                tracer.emit(EventType.KILL, action="job_stopped", reason=e.reason, key=job["trial_key"])
                 status = "stopped"
                 raise
             except Exception as e:  # bank down etc.: retry in 30 sim-minutes, give up after 5
@@ -261,7 +278,8 @@ class Workflow:
         merchant = MERCHANTS[trial["merchant"]]
         cancelled_at = datetime.fromisoformat(trial["data"]["cancelled_at"])
         now = get_clock().now()
-        ledger = await self.v.check_ledger(merchant, after=cancelled_at, now=now)
+        ledger = await self.killswitch.guard(self.v.check_ledger(merchant, after=cancelled_at, now=now))
+        self.killswitch.check()  # a Stop pressed during the ledger read leaves the trial in VERIFYING
         tracer.emit(EventType.VERIFIER_RESULT, check="ledger", key=key, ok=ledger.ok, charges=ledger.charges,
                     trial_end=trial["trial_end"], sim_now=now.isoformat())
         if ledger.ok:
